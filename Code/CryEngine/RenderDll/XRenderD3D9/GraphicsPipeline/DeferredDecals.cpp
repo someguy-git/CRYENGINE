@@ -204,7 +204,7 @@ void CDeferredDecalsStage::SetupDecalPrimitive(const SDeferredDecal& decal, CRen
 		constants->specularCol = shaderItem.m_pShaderResources->GetColorValue(EFTT_SPECULAR).toVec4();
 		constants->specularCol.w = shaderItem.m_pShaderResources->GetStrengthValue(EFTT_SMOOTHNESS);
 
-		Vec4 decalParams(1, 1, decal.fGrowAlphaRef, 1);
+		Vec4 decalParams(1, 1, 1, decal.fGrowAlphaRef);
 		Vec4 decalOpacityParams(1, 1, 1, 1);
 		DynArrayRef<SShaderParam>& shaderParams = shaderItem.m_pShaderResources->GetParameters();
 		for (uint32 i = 0, si = shaderParams.size(); i < si; ++i)
@@ -214,7 +214,7 @@ void CDeferredDecalsStage::SetupDecalPrimitive(const SDeferredDecal& decal, CRen
 				decalParams.x = shaderParams[i].m_Value.m_Float;
 			else if (strcmp(name, "DecalFalloff") == 0)
 				decalParams.y = shaderParams[i].m_Value.m_Float;
-			else if (strcmp(name, "DecalAngleBasedFading") == 0 && !decal.fGrowAlphaRef)
+			else if (strcmp(name, "DecalAngleBasedFading") == 0)
 				decalParams.z = shaderParams[i].m_Value.m_Float;
 			else if (strcmp(name, "DecalDiffuseOpacity") == 0)
 				decalOpacityParams.x = shaderParams[i].m_Value.m_Float;

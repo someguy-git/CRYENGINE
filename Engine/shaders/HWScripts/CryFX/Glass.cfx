@@ -93,7 +93,7 @@ float BumpScale
 	string UIHelp = "Set reflection / refraction bump scale";
 	string UIName = "Bump Scale";  
 	string UIWidget = "slider";
-	float UIMin = 0.0;
+	float UIMin = 0.1;
 	float UIMax = 2.0;
 	float UIStep = 0.1;
 > = 0.1;

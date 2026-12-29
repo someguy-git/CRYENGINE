@@ -365,7 +365,7 @@ poDecalsMRT DefDecalPassPS(fragInWPOS IN)
 	half3 surfNormal = DecodeGBufferNormal(Decal_SceneNormals.Load(int3(IN.WPos.xy, 0)));
 	float fMult = 1.f;
 #if !%_RT_SAMPLE0  
-	fMult = cbDecal.generalParams.w; // w is used for angle based fading if alpha grow feature is off
+	fMult = cbDecal.generalParams.z; // z is used for angle based fading feature
 #endif
 	float fadeout = saturate(fMult * (1 - dot(surfNormal.xyz, cbDecal.matDecalTS[2].xyz)));
 	fAtten *= 1 - fadeout * fadeout;
@@ -476,7 +476,7 @@ poDecalsMRT DefDecalPassPS(fragInWPOS IN)
 #endif
 
 #if %_RT_SAMPLE0  
-	clip(cDiffuse.a - cbDecal.generalParams.w); // alpha grow feature
+	clip(cDiffuse.a - cbDecal.generalParams.w); // w is used for alpha grow feature
 #endif
 
 
