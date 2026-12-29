@@ -486,6 +486,9 @@ pixout GlassPS(vert2FragGeneral IN, bool bIsFrontFace : SV_IsFrontFace)
 	float3x3 matTangentToWS = float3x3(IN.vTangent.xyz, IN.vBinormal.xyz, vNormal.xyz);
 	
 	half3 normalMap = GetNormalMap(normalsTex, IN.baseTC.xy * BumpMapTile);
+	normalMap.xy *= BumpScale;
+	normalMap = normalize(normalMap);
+	
 	attribs.normal = normalize(mul(normalMap.xyz, matTangentToWS));
 	attribs.normalSpecProbe = attribs.normal;
 	
