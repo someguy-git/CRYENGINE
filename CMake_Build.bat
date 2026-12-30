@@ -523,7 +523,11 @@ if /i "%_T%"=="ALL_BUILD" (
 )
 
 set "_BUILD_START=%TIME%"
-for /f %%A in ('powershell -NoProfile -Command "[Math]::Max(1, [Environment]::ProcessorCount - 1)"') do set "_CORES=%%A"
+REM Engine Build Memory Safety: /MP in each project multiplies with MSBuild /m.
+REM Limit both so large PCH and unity builds do not exhaust the page file.
+for /f %%A in ('powershell -NoProfile -Command "$c=[Environment]::ProcessorCount; [Math]::Max(1, [Math]::Min(4, [Math]::Floor($c / 2)))"') do set "_CORES=%%A"
+set "_CL_MP_COUNT=2"
+set "CL_MPCount=%_CL_MP_COUNT%"
 REM Engine Build Preflight: Never start MSBuild while this engine's binaries are in use.
 call :CLOSE_LOCKING_PROCESSES "!_T!"
 if errorlevel 1 (
@@ -532,7 +536,7 @@ if errorlevel 1 (
 )
 :: NOTE: /tl:off disables MSBuild's Terminal Logger which uses ANSI escape codes
 ::       and alters the CMD window appearance (colors, rewritten lines) during build.
-"%MSBUILD%" "!_MSBUILD_TARGET!" /t:!_M! /p:Configuration="%_C%" /p:Platform=x64 /p:VCToolsVersion="%MSVC_VER%" /m:!_CORES! /nologo /v:minimal /tl:off /flp:LogFile="%_LOGFILE%";Verbosity=normal;Encoding=UTF-8 /consoleloggerparameters:Summary;ForceNoAlign
+"%MSBUILD%" "!_MSBUILD_TARGET!" /t:!_M! /p:Configuration="%_C%" /p:Platform=x64 /p:VCToolsVersion="%MSVC_VER%" /p:CL_MPCount=!_CL_MP_COUNT! /m:!_CORES! /nologo /v:minimal /tl:off /flp:LogFile="%_LOGFILE%";Verbosity=normal;Encoding=UTF-8 /consoleloggerparameters:Summary;ForceNoAlign
 set "_BUILD_RESULT=!ERRORLEVEL!"
 set "_BUILD_END=%TIME%"
 

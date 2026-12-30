@@ -335,9 +335,10 @@ if (WIN32)
 	# Hopefully this can be removed once Alembic code is updated to work better with VS2015.
 	target_compile_options(${THIS_PROJECT} PRIVATE /FIalgorithm )
 	# Alembic MSVC Compatibility: The bundled headers use legacy functor bases without including <functional>.
+	# /Zc:__cplusplus makes the headers select their standard C++11 branches instead of std::tr1.
 	if (MSVC)
 		target_compile_definitions(${THIS_PROJECT} PUBLIC _HAS_AUTO_PTR_ETC=1)
-		target_compile_options(${THIS_PROJECT} PUBLIC /FIfunctional)
+		target_compile_options(${THIS_PROJECT} PUBLIC /FIfunctional /Zc:__cplusplus)
 	endif()
 elseif(LINUX)
 	target_compile_options(${THIS_PROJECT} PRIVATE -w -fexceptions -frtti) # Disable warnings from 3rdParty code.

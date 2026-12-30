@@ -690,6 +690,12 @@ protected:
 	// denoises the reflections of the main view: they skip the temporal, NRD and blur passes (only the hole-filling
 	// reconstruction stays) and the pass publishes the RR guides with the hit distance of the trace.
 	bool UsesRayReconstructionReflections() const { return m_bBvhRayReconstruction; }
+	// RT Reflection Glossy Blur Denoiser Scope: Denoiser 3 (NRD) keeps its own rough sampling and history, so the
+	// polished trace and the roughness blur apply only to the other denoisers.
+	bool UsesGlossyBlur() const
+	{
+		return e_svoTI_BVH_GlossyBlur && !UsesRayReconstructionReflections() && GetBvhReflectionDenoiser() != 3;
+	}
 	void BvhReflectionRayReconstructionGuides(bool bTraceValid);
 	void ReleaseBvhRayReconstructionTargets();
 	bool m_bBvhRayReconstruction = false;         // the view being rendered hands its reflections to RR
@@ -720,12 +726,6 @@ public:
 		eBackgroundShaderWork_Ready = 2, eBackgroundShaderWork_Failed = 3 };
 	static void QueueBackgroundShaderWork(const char* name, std::function<bool(const volatile bool*, std::string&)> work);
 	static EBackgroundShaderWorkState GetBackgroundShaderWorkState(const char* name);
-	// RT Reflection Glossy Blur Denoiser Scope: Denoiser 3 (NRD) keeps its own rough sampling and history, so the
-	// polished trace and the roughness blur apply only to the other denoisers.
-	bool UsesGlossyBlur() const
-	{
-		return e_svoTI_BVH_GlossyBlur && !UsesRayReconstructionReflections() && GetBvhReflectionDenoiser() != 3;
-	}
 protected:
 #endif
 	// SVOGI Triangle Reflections Hardware Backend

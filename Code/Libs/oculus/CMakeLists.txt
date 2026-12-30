@@ -127,6 +127,15 @@ if(NOT MSVC_VERSION LESS 1900 AND WINDOWS)
 		target_compile_options(${THIS_PROJECT} PRIVATE /EHsc /W0 /Wv:18)
 		target_include_directories(${THIS_PROJECT} PRIVATE "${SDK_DIR}/OculusSDK/LibOVRKernel/Src" "${SDK_DIR}/OculusSDK/LibOVR/Include" "${SDK_DIR}/OculusSDK/Logging/Include")
 		target_link_libraries(${THIS_PROJECT} PUBLIC oleaut32)
+		# Legacy Oculus sources use std::transform and std::replace without including <algorithm>.
+		set_source_files_properties(
+			"${SDK_DIR}/OculusSDK/LibOVRKernel/Src/Kernel/OVR_DebugHelp.cpp"
+			"${SDK_DIR}/OculusSDK/LibOVRKernel/Src/Util/Util_SystemInfo.cpp"
+			PROPERTIES COMPILE_OPTIONS "/FIalgorithm")
+		# Visual Studio 2026 hits internal compiler error C1001 when optimizing ovr_Initialize in this file.
+		set_source_files_properties(
+			"${SDK_DIR}/OculusSDK/LibOVR/Shim/OVR_CAPIShim.c"
+			PROPERTIES COMPILE_OPTIONS "/Od")
 	endif()
 	target_compile_definitions(${THIS_PROJECT} INTERFACE -DINCLUDE_OCULUS_SDK)
 	target_include_directories(${THIS_PROJECT} INTERFACE "${SDK_DIR}/OculusSDK/LibOVR/Include")

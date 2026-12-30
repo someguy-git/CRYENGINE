@@ -1121,6 +1121,10 @@ macro(use_qt)
 	set_property(TARGET ${THIS_PROJECT} PROPERTY AUTORCC TRUE)
 
 	target_compile_definitions(${THIS_PROJECT} PRIVATE -DQT_GUI_LIB -DQT_NO_EMIT -DQT_WIDGETS_LIB)
+	if(MSVC)
+		# Qt 5.12 headers use removed Visual Studio 2026 stdext iterator helpers.
+		target_compile_options(${THIS_PROJECT} PRIVATE "/FI\"${CRYENGINE_DIR}/Tools/CMake/QtMsvcCompat.h\"")
+	endif()
 	target_include_directories(${THIS_PROJECT} PRIVATE "${QT_DIR}/include")
 	set_libpath_flag()
 	set_property(TARGET ${THIS_PROJECT} APPEND_STRING PROPERTY LINK_FLAGS " ${LIBPATH_FLAG}\"${QT_DIR}/lib\"")

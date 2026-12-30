@@ -25,7 +25,7 @@ enum EEdGeometryType
 // Description:
 //    CEdGeometry is a base class for all supported editable geometries.
 //////////////////////////////////////////////////////////////////////////
-class SANDBOX_API CEdGeometry : public _i_reference_target_t
+class SANDBOX_API CEdGeometry : public CObject, public _i_reference_target_t
 {
 	DECLARE_DYNAMIC(CEdGeometry)
 public:
