@@ -460,7 +460,6 @@ bool CGameEngine::Init(bool bTestMode, bool bShaderCacheGen, const char* sInCmdL
 		pHideHamburgerMenus->Set(pHideHamburgerMenusArg->GetValue());
 	}
 	SetSandboxClassicUiEnabled(pHideHamburgerMenus->GetIVal() != 0);
-	REGISTER_INT("ed_useDevManager", 1, VF_INVISIBLE, "Use DevManager with sandbox editor");
 	// Sandbox Session Restore: Persist the preference where the next launch can read it before CrySystem exists.
 	const auto rememberStartupOption = +[](ICVar* variable)
 	{
