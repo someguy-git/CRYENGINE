@@ -64,7 +64,7 @@ The Windows batch scripts use the bundled CMake and Visual Studio 2026 or Build 
 1. Run `CMake_CreateSolution_vs2026.bat` to generate the solution. The preflight downloads or extracts the official Crytek SDK archive, which includes OpenVR, Qt, and zlib.
 2. For Sandbox, the preflight copies an installed **Autodesk FBX SDK 2016.1** from its default location. If it is missing, the preflight downloads the Autodesk installer and displays its path. Run it, accept the license, then rerun the batch file.
 3. If you need to change build options, use `CMake_Configure.bat` to open the CMake GUI for the generated solution, then click **Configure** and **Generate**.
-4. Run `CMake_Build.bat ALL Profile Build` to compile, or select a specific target. All three batch files run the same preflight. They can be run directly from the repository root using the bundled CMake, so you can start with the batch files even on a fresh checkout. The optional LOD Generator and Bridge Export Tool need meshoptimizer and xatlas sources in `Code/SDKs`. Put `meshoptimizer.h`, `allocator.cpp`, `simplifier.cpp`, and `vfetchoptimizer.cpp` in `Code/SDKs/meshoptimizer`, and `xatlas.h` and `xatlas.cpp` in `Code/SDKs/xatlas`. Without these files, CMake skips both plugins. `Code/SDKs` is ignored by Git, so each machine needs its own copy of these files.
+4. Run `CMake_Build.bat ALL Profile Build` to compile, or select a specific target. All three batch files run the same preflight. They can be run directly from the repository root using the bundled CMake, so you can start with the batch files even on a fresh checkout. The optional LOD Generator and Bridge Export Tool use pinned meshoptimizer v1.3 and xatlas sources. The preflight downloads them into `Code/SDKs` when missing. If the download fails, CMake skips both plugins until the files are present. `Code/SDKs` is ignored by Git, so each machine keeps its own copy.
 5. If you would like to associate this Engine with the project\'s [right-click context menu](https://docs.cryengine.com/display/CEMANUAL/Project+Tools) in Windows File Explorer:
     1. Run the file `Tools/CryVersionSelector/install.bat`.
 6. If you would like to register this Engine to appear in the "Switch Engine version" [project context menu options](https://docs.cryengine.com/display/CEMANUAL/Project+Tools):
@@ -81,6 +81,8 @@ The Windows batch scripts use the bundled CMake and Visual Studio 2026 or Build 
 If the Crytek SDK download fails, download [CRYENGINE_v5.7.0_SDKs.zip](https://github.com/CRYTEK/CRYENGINE_ReadMe/releases/download/5.7.0/CRYENGINE_v5.7.0_SDKs.zip), place the ZIP in the repository root, and rerun the batch file. You can also extract the archive contents directly into `Code/SDKs`.
 
 If the FBX installer download fails, download and run the [Autodesk FBX SDK 2016.1 installer](https://images.autodesk.com/adsk/files/fbx20161_fbxsdk_vs2015_win0.exe). Accept the license, install to the default location, and rerun the batch file. For a manual copy, put the SDK contents in `Code/SDKs/FbxSdk` with `include/fbxsdk.h` and `lib/vs2015/x64` inside that folder.
+
+If the optional LOD source download fails, put `meshoptimizer.h`, `allocator.cpp`, `simplifier.cpp`, and `vfetchoptimizer.cpp` in `Code/SDKs/meshoptimizer`, and `xatlas.h` and `xatlas.cpp` in `Code/SDKs/xatlas`.
 
 Some optional CMake features require separately licensed proprietary SDKs. See the [CRYENGINE CMake documentation](https://docs.cryengine.com/display/CEPROG/CMake).
 

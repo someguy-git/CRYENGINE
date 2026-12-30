@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 # Windows Build Setup: Share the same dependency checks across all three batch entry points.
 function Test-FbxSdk([string]$Directory) {
@@ -20,6 +21,38 @@ function Test-FbxSdk([string]$Directory) {
         if (-not (Test-Path -LiteralPath (Join-Path $Directory $file) -PathType Leaf)) { return $false }
     }
     return $true
+}
+
+# Windows Build Setup: Download pinned optional SDK sources for the Sandbox LOD plugins.
+function Install-PinnedFileSet([string]$SdkDirectory, [string]$Name, [string]$Upstream, [object[]]$Files) {
+    $required = @($Files | Where-Object { $_.Required -eq $true } | ForEach-Object { $_.Path })
+    $missing = @($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $SdkDirectory $_) -PathType Leaf) })
+    if ($missing.Count -eq 0) { return }
+    [Console]::Error.WriteLine("Downloading pinned $Name sources...")
+    $staging = Join-Path $env:TEMP ("cry_sdk_${Name}_" + [guid]::NewGuid().ToString('N'))
+    try {
+        [void](New-Item -ItemType Directory -Force -Path $staging)
+        foreach ($file in $Files) {
+            $download = Join-Path $staging ([IO.Path]::GetFileName($file.Path))
+            Invoke-WebRequest -UseBasicParsing -Uri $file.Url -OutFile $download | Out-Null
+            $hash = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
+            if ($hash -ne $file.Sha256.ToUpperInvariant()) {
+                throw "SHA256 mismatch for $($file.Path)."
+            }
+        }
+        foreach ($file in $Files) {
+            $source = Join-Path $staging ([IO.Path]::GetFileName($file.Path))
+            $destination = Join-Path $SdkDirectory $file.Path
+            $destinationDir = Split-Path -Parent $destination
+            if (-not (Test-Path -LiteralPath $destinationDir -PathType Container)) {
+                [void](New-Item -ItemType Directory -Force -Path $destinationDir)
+            }
+            Move-Item -LiteralPath $source -Destination $destination -Force
+        }
+        Set-Content -LiteralPath (Join-Path $SdkDirectory "$Name/UPSTREAM.txt") -Value $Upstream -Encoding ASCII
+    } finally {
+        if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+    }
 }
 
 try {
@@ -107,11 +140,40 @@ try {
             }
             if (-not (Test-FbxSdk $fbx)) { throw "The FBX SDK copy is incomplete: $fbx" }
         }
+        $lodPackages = @(
+            @{
+                Name = 'meshoptimizer'
+                Upstream = "meshoptimizer v1.3`nhttps://github.com/zeux/meshoptimizer/releases/tag/v1.3"
+                Files = @(
+                    @{ Path = 'meshoptimizer/meshoptimizer.h'; Url = 'https://raw.githubusercontent.com/zeux/meshoptimizer/v1.3/src/meshoptimizer.h'; Sha256 = 'e3688ef553f603391747895a5c221ef1528574cc7f8173782417a96cb531f61b'; Required = $true },
+                    @{ Path = 'meshoptimizer/allocator.cpp'; Url = 'https://raw.githubusercontent.com/zeux/meshoptimizer/v1.3/src/allocator.cpp'; Sha256 = 'd2cc48691fe2f4c6d097bf7a766389cfb7f83ca14a5f747e3944332656d02254'; Required = $true },
+                    @{ Path = 'meshoptimizer/simplifier.cpp'; Url = 'https://raw.githubusercontent.com/zeux/meshoptimizer/v1.3/src/simplifier.cpp'; Sha256 = '719303b6970398631e30724e8eebc6cd2e7e08b67fe8ab7cbf7eecafdaa08616'; Required = $true },
+                    @{ Path = 'meshoptimizer/vfetchoptimizer.cpp'; Url = 'https://raw.githubusercontent.com/zeux/meshoptimizer/v1.3/src/vfetchoptimizer.cpp'; Sha256 = 'aa534bb8150ca27ae229c58a0dc51f85f9acccbc5d4214f4c82edd91fc08e478'; Required = $true },
+                    @{ Path = 'meshoptimizer/LICENSE.md'; Url = 'https://raw.githubusercontent.com/zeux/meshoptimizer/v1.3/LICENSE.md'; Sha256 = 'f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26' }
+                )
+            },
+            @{
+                Name = 'xatlas'
+                Upstream = "xatlas f700c7790aaa030e794b52ba7791a05c085faf0c`nhttps://github.com/jpcy/xatlas/commit/f700c7790aaa030e794b52ba7791a05c085faf0c"
+                Files = @(
+                    @{ Path = 'xatlas/xatlas.h'; Url = 'https://raw.githubusercontent.com/jpcy/xatlas/f700c7790aaa030e794b52ba7791a05c085faf0c/source/xatlas/xatlas.h'; Sha256 = 'e7675335ad8ab1c1cc9060ad153cf6b8ba2ee914282044eb5f02c49590218fbd'; Required = $true },
+                    @{ Path = 'xatlas/xatlas.cpp'; Url = 'https://raw.githubusercontent.com/jpcy/xatlas/f700c7790aaa030e794b52ba7791a05c085faf0c/source/xatlas/xatlas.cpp'; Sha256 = '0ed0283aad005c94738cb0cc4612dba264379d29dea5b3c9b242f2d4752d5df4'; Required = $true },
+                    @{ Path = 'xatlas/LICENSE'; Url = 'https://raw.githubusercontent.com/jpcy/xatlas/f700c7790aaa030e794b52ba7791a05c085faf0c/LICENSE'; Sha256 = '2c16d5b1c2808277fe975b4f70f0fd9afc9b3bcf04e6c676665a82cb2d5579e3' }
+                )
+            }
+        )
+        foreach ($package in $lodPackages) {
+            try {
+                Install-PinnedFileSet $sdkDirectory $package.Name $package.Upstream $package.Files
+            } catch {
+                [Console]::Error.WriteLine("Optional: Could not install pinned $($package.Name) sources: $($_.Exception.Message)")
+            }
+        }
         $lodSdkComplete = $true
-        foreach ($file in @('meshoptimizer/meshoptimizer.h', 'meshoptimizer/allocator.cpp',
-            'meshoptimizer/simplifier.cpp', 'meshoptimizer/vfetchoptimizer.cpp',
-            'xatlas/xatlas.h', 'xatlas/xatlas.cpp')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $sdkDirectory $file))) { $lodSdkComplete = $false }
+        foreach ($package in $lodPackages) {
+            foreach ($file in $package.Files) {
+                if ($file.Required -and -not (Test-Path -LiteralPath (Join-Path $sdkDirectory $file.Path) -PathType Leaf)) { $lodSdkComplete = $false }
+            }
         }
         if (-not $lodSdkComplete) {
             [Console]::Error.WriteLine('Optional: LOD Generator and Bridge Export Tool are disabled. Add meshoptimizer and xatlas source files to Code/SDKs to enable them.')
