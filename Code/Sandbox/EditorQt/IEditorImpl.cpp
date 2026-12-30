@@ -45,7 +45,6 @@
 #include "EntityPrototypeManager.h"
 #include "GameEngine.h"
 #include "IconManager.h"
-#include "IDevManager.h"
 #include "LogFile.h"
 #include "MainThreadWorker.h"
 #include "Mission.h"
@@ -169,7 +168,6 @@ CEditorImpl::CEditorImpl(CGameEngine* ge)
 	m_pFlowGraphModuleManager = new CEditorFlowGraphModuleManager;
 	m_pFlowGraphDebuggerEditor = new CFlowGraphDebuggerEditor;
 	m_pMatFxGraphManager = new CMaterialFXGraphMan;
-	m_pDevManager = new CDevManager;
 	m_pSourceControl = nullptr;
 	m_pScriptEnv = new EditorScriptEnvironment();
 
@@ -274,7 +272,6 @@ CEditorImpl::~CEditorImpl()
 
 	SAFE_DELETE(m_pUIEnumsDatabase)
 	SAFE_DELETE(m_pExportManager);
-	SAFE_DELETE(m_pDevManager);
 	SAFE_DELETE(m_pConfigurationManager);
 	// Game engine should be among the last things to be destroyed, as it
 	// destroys the engine.

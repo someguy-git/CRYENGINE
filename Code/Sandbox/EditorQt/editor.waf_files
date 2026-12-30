@@ -293,7 +293,6 @@
         "Include": [
             "Include/IAnimationCompressionManager.h", 
             "Include/IBackgroundScheduleManager.h", 
-            "Include/IDevManager.h", 
             "Include/IRenderListener.h"
         ]
     }, 

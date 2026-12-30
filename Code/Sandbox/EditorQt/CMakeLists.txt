@@ -285,7 +285,6 @@ add_sources("Editor_Uber_Interface.cpp"
 	SOURCE_GROUP "Include"
 		"Include/IAnimationCompressionManager.h"
 		"Include/IBackgroundScheduleManager.h"
-		"Include/IDevManager.h"
 		"Include/IRenderListener.h"
 )
 

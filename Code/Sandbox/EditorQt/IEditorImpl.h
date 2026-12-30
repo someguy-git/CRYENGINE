@@ -46,7 +46,6 @@ class QWidget;
 
 struct IBackgroundScheduleManager;
 struct IBackgroundTaskManagerListener;
-struct IDevManager;
 struct SInputEvent;
 
 enum EEditorPathName
@@ -263,8 +262,6 @@ public:
 	void                             ReduceMemory();
 	// Get Export manager
 	IExportManager*                  GetExportManager();
-	// Get Dev manager
-	IDevManager*                     GetDevManager() const { return m_pDevManager; }
 	// Set current configuration spec of the editor.
 	void                             SetEditorConfigSpec(ESystemConfigSpec spec);
 	ESystemConfigSpec                GetEditorConfigSpec() const;
@@ -391,7 +388,6 @@ protected:
 
 	//! Export manager for exporting objects and a terrain from the game to DCC tools
 	CExportManager*        m_pExportManager;
-	IDevManager*           m_pDevManager;
 	CTerrainManager*       m_pTerrainManager;
 	CVegetationMap*        m_pVegetationMap;
 	CConfigurationManager* m_pConfigurationManager;

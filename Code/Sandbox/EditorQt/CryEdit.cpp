@@ -19,7 +19,6 @@
 #include "GameExporter.h"
 #include "GameResourcesExporter.h"
 #include "IBackgroundScheduleManager.h"
-#include "IDevManager.h"
 #include "IEditorImpl.h"
 #include "LevelIndependentFileMan.h"
 #include "LogFile.h"
@@ -702,24 +701,12 @@ bool CCryEditApp::InitInstance()
 
 	m_pEditor = new CEditorImpl(pGameEngine.release());
 
-	const IDevManager* pDevManager = GetIEditorImpl()->GetDevManager();
-	if (!pDevManager->HasValidDefaultLicense())
-	{
-		return false;
-	}
-
 	CEditCommandLineInfo cmdInfo;
 	InitFromCommandLine(cmdInfo);
 
 	m_pEditor->Init();
 
 	SplashScreen::SetVersion(m_pEditor->GetFileVersion());
-
-	// check here again for standard dev manager which requires the console to be initialized
-	if (!pDevManager->HasValidDefaultLicense())
-	{
-		return false;
-	}
 
 	// Create Sandbox user folder if necessary
 	GetISystem()->GetIPak()->MakeDir("%USER%/Sandbox");
