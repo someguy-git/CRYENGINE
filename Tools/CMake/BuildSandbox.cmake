@@ -77,7 +77,8 @@ if(WIN32
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/zlib-1.2.11/contrib/minizip/iowin32.c")
 	add_subdirectory("Code/Sandbox/Plugins/ProjectPackager")
 endif()
-# LOD Generator: Register static-mesh LOD authoring with Sandbox.
+# LOD Generator SDK: Both the LOD Generator and Bridge Export Tool compile these third-party sources.
+set(CRYENGINE_LOD_SDK_AVAILABLE FALSE)
 if(WIN32
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/meshoptimizer/meshoptimizer.h"
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/meshoptimizer/allocator.cpp"
@@ -85,14 +86,20 @@ if(WIN32
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/meshoptimizer/vfetchoptimizer.cpp"
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/xatlas/xatlas.h"
 	AND EXISTS "${CRYENGINE_DIR}/Code/SDKs/xatlas/xatlas.cpp")
+	set(CRYENGINE_LOD_SDK_AVAILABLE TRUE)
+endif()
+if(CRYENGINE_LOD_SDK_AVAILABLE)
 	add_subdirectory("Code/Sandbox/Plugins/LODGenerator")
+elseif(WIN32)
+	message(STATUS "meshoptimizer/xatlas sources not found in Code/SDKs. Skipping LODGenerator and BridgeExportTool.")
 endif()
 # Texture Toolkit Registration: Add the editor-only texture tool; its image codecs are Windows ones.
 if(WIN32)
 	add_subdirectory("Code/Sandbox/Plugins/TextureToolkit")
 endif()
 # Bridge Export Tool Registration: Add the editor-only DCC bridge (named pipe and shared memory are Windows APIs).
-if(WIN32)
+# It compiles the LOD Generator backends, so it needs the same SDK sources.
+if(WIN32 AND CRYENGINE_LOD_SDK_AVAILABLE)
 	add_subdirectory("Code/Sandbox/Plugins/BridgeExportTool")
 endif()
 # FlowGraph AI Control Registration: Add the editor-only plugin that exposes flow graph commands to tools.

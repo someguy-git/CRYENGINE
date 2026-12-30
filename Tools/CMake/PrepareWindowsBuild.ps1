@@ -107,9 +107,14 @@ try {
             }
             if (-not (Test-FbxSdk $fbx)) { throw "The FBX SDK copy is incomplete: $fbx" }
         }
-        if (-not (Test-Path -LiteralPath (Join-Path $sdkDirectory 'meshoptimizer/meshoptimizer.h')) -or
-            -not (Test-Path -LiteralPath (Join-Path $sdkDirectory 'xatlas/xatlas.h'))) {
-            [Console]::Error.WriteLine('Optional: Sandbox LOD Generator needs meshoptimizer and xatlas sources in Code/SDKs.')
+        $lodSdkComplete = $true
+        foreach ($file in @('meshoptimizer/meshoptimizer.h', 'meshoptimizer/allocator.cpp',
+            'meshoptimizer/simplifier.cpp', 'meshoptimizer/vfetchoptimizer.cpp',
+            'xatlas/xatlas.h', 'xatlas/xatlas.cpp')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $sdkDirectory $file))) { $lodSdkComplete = $false }
+        }
+        if (-not $lodSdkComplete) {
+            [Console]::Error.WriteLine('Optional: LOD Generator and Bridge Export Tool are disabled. Add meshoptimizer and xatlas source files to Code/SDKs to enable them.')
         }
     }
     # Keep stdout reserved for the toolchain values read by the batch callers.
