@@ -20,7 +20,7 @@ if(WINDOWS)
 		"lib/${FBX_SUBFOLDER}/x64/release/libfbxsdk-md.lib"
 		"lib/${FBX_SUBFOLDER}/x64/release/libfbxsdk.dll")
 		if(NOT EXISTS "${SDK_DIR}/FbxSdk/${fbx_required}")
-			message(FATAL_ERROR "Sandbox requires Autodesk FBX SDK 2016.1. Missing ${SDK_DIR}/FbxSdk/${fbx_required}. Run CMake_CreateSolution_vs2022.bat to prepare it.")
+			message(FATAL_ERROR "Sandbox requires Autodesk FBX SDK 2016.1. Missing ${SDK_DIR}/FbxSdk/${fbx_required}. Run CMake_CreateSolution_vs2026.bat to prepare it.")
 		endif()
 	endforeach()
 

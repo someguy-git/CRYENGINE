@@ -24,7 +24,7 @@ For performance reports, include your GPU, DX11 or DX12, resolution, and frame t
 
 The recommended way to build on Windows is to run the batch files from the repository root. They use the bundled CMake and share the same dependency checks and SDK setup.
 
-1. Run [CMake_CreateSolution_vs2022.bat](CMake_CreateSolution_vs2022.bat) to generate the Visual Studio 2022 solution after downloading or cloning the source.
+1. Run [CMake_CreateSolution_vs2026.bat](CMake_CreateSolution_vs2026.bat) to generate the Visual Studio 2026 solution after downloading or cloning the source.
 2. Use [CMake_Configure.bat](CMake_Configure.bat) if you want to change CMake options. Click **Configure** and **Generate** to apply them.
 3. Run [CMake_Build.bat](CMake_Build.bat) to compile. For a full Profile build, run `CMake_Build.bat ALL Profile Build`.
 
@@ -59,9 +59,9 @@ Instructions on getting started with Git can be found [here](https://docs.cryeng
    
    
 ## Building
-The Windows batch scripts use the bundled CMake and Visual Studio 2022 or Build Tools 2022. In Visual Studio Installer, select **Desktop development with C++**, the **MSVC v143 x64/x86** toolset, and **Windows SDK 10.0.20348.0**. Sandbox also requires **C++ MFC for v143**.
+The Windows batch scripts use the bundled CMake and Visual Studio 2026 or Build Tools 2026. In Visual Studio Installer, select **Desktop development with C++**, the **MSVC v145 x64/x86** toolset, and **Windows SDK 10.0.26100.0**. Sandbox also requires **C++ MFC for v145**.
 
-1. Run `CMake_CreateSolution_vs2022.bat` to generate the solution. The preflight downloads or extracts the official Crytek SDK archive, which includes OpenVR, Qt, and zlib.
+1. Run `CMake_CreateSolution_vs2026.bat` to generate the solution. The preflight downloads or extracts the official Crytek SDK archive, which includes OpenVR, Qt, and zlib.
 2. For Sandbox, the preflight copies an installed **Autodesk FBX SDK 2016.1** from its default location. If it is missing, the preflight downloads the Autodesk installer and displays its path. Run it, accept the license, then rerun the batch file.
 3. If you need to change build options, use `CMake_Configure.bat` to open the CMake GUI for the generated solution, then click **Configure** and **Generate**.
 4. Run `CMake_Build.bat ALL Profile Build` to compile, or select a specific target. All three batch files run the same preflight. They can be run directly from the repository root using the bundled CMake, so you can start with the batch files even on a fresh checkout. The LOD Generator requires separately installed meshoptimizer and xatlas sources in `Code/SDKs`.
@@ -74,7 +74,7 @@ The Windows batch scripts use the bundled CMake and Visual Studio 2022 or Build 
 
        **Note:** If you prefer to label this build as a community edition, use `"name": "CRYENGINE 5.7.1 Community Edition",` as the display name.
     
-**Note:** The generated Visual Studio solution file will be located at `solutions_cmake/win64/CRYENGINE_Win64.sln`
+**Note:** The generated Visual Studio solution file will be located at `solutions_cmake/CRYENGINE_Win64.slnx`
    
 ### Manual SDK setup
 

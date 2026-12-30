@@ -14,14 +14,14 @@ REM Anyone interested is welcome to use and improve it.
 ::
 ::    After changing options:
 ::      1. Click Configure
-::      2. Click Generate   <- this regenerates the solution, since you did manualy don' need to run "CMake_CreateSolution_vs2022.bat"
-::      3. Reload the .sln in Visual Studio if it is open
+::      2. Click Generate   <- this regenerates the solution, since you did manualy don' need to run "CMake_CreateSolution_vs2026.bat"
+::      3. Reload the solution in Visual Studio if it is open
 ::
 ::  -- FOR AI ASSISTANTS --------------------------------------------------------
 ::    DO NOT run this file. It opens a GUI that requires manual user interaction.
 ::    Engine options (plugins, C#, etc.) are toggled here by the user only.
 ::    To regenerate the solution (new .cpp or CMakeLists.txt added), use:
-::      CMake_CreateSolution_vs2022.bat
+::      CMake_CreateSolution_vs2026.bat
 ::    To compile existing code changes, use:
 ::      CMake_Build.bat <target>
 ::
@@ -30,7 +30,8 @@ REM Anyone interested is welcome to use and improve it.
 setlocal enabledelayedexpansion
 chcp 65001 >nul
 
-set "ROOT=%~dp0."
+set "ROOT=%~dp0"
+if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 set "SOLUTION_PATH=%~dp0solutions_cmake"
 set "BUNDLED_CMAKE_GUI=%~dp0Tools\CMake\Win32\bin\cmake-gui.exe"
 
@@ -44,15 +45,15 @@ if not exist "%BUNDLED_CMAKE_GUI%" (
 )
 
 REM Windows Build Setup: Check the toolchain and prepare missing SDKs before using CMake or MSBuild.
-set "VS2022_PATH="
-for /f "tokens=1,* delims=|" %%I in ('powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0Tools\CMake\PrepareWindowsBuild.ps1" -EngineRoot "%~dp0."') do (set "VS2022_PATH=%%I" & set "MSVC_VER=%%J")
-if not defined VS2022_PATH exit /b 2
+set "VS2026_PATH="
+for /f "tokens=1,* delims=|" %%I in ('powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0Tools\CMake\PrepareWindowsBuild.ps1" -EngineRoot "%~dp0."') do (set "VS2026_PATH=%%I" & set "MSVC_VER=%%J")
+if not defined VS2026_PATH exit /b 2
 
 :: ---- Solution must exist before configuring ---------------------------------
 if not exist "%SOLUTION_PATH%" (
     echo [ERROR] Solution folder not found: %SOLUTION_PATH%
     echo.
-    echo         Run CMake_CreateSolution_vs2022.bat first to generate the solution,
+    echo         Run CMake_CreateSolution_vs2026.bat first to generate the solution,
     echo         then use this file to change engine options.
     pause & exit /b 2
 )
@@ -70,10 +71,10 @@ echo.
 echo  After changing options:
 echo    1. Click  Configure
 echo    2. Click  Generate
-echo    3. Reload the .sln in Visual Studio if it is open
+echo    3. Reload the solution in Visual Studio if it is open
 echo.
 echo  To regenerate silently (after adding new .cpp / CMakeLists.txt),
-echo  run CMake_CreateSolution_vs2022.bat instead.
+echo  run CMake_CreateSolution_vs2026.bat instead.
 echo ================================================================
 echo.
 

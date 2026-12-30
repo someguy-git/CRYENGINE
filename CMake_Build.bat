@@ -5,7 +5,7 @@ REM Anyone interested is welcome to use and improve it.
 setlocal enabledelayedexpansion
 REM =============================================================================
 REM  CryEngine 5.7.1  --  CMake_Build.bat
-REM  Multi-functional build script for Visual Studio 2022 via MSBuild.
+REM  Multi-functional build script for Visual Studio 2026 via MSBuild.
 REM
 REM  -- HUMAN USE ----------------------------------------------------------------
 REM    Double-click this file, or run it without arguments, to open the interactive
@@ -86,7 +86,7 @@ REM  -- NOTES ------------------------------------------------------------------
 REM    * For regular edits to existing .cpp/.h files, build the target above.
 REM    * Only regenerate CMake when a new .cpp file, new target, or CMakeLists.txt
 REM      change requires the Visual Studio solution to be updated:
-REM        CMake_CreateSolution_vs2022.bat
+REM        CMake_CreateSolution_vs2026.bat
 REM      or:
 REM        CMake_Build.bat REGEN
 REM =============================================================================
@@ -120,23 +120,29 @@ set "BUNDLED_CMAKE=%ROOT%\Tools\CMake\Win32\bin\cmake.exe"
 set "TOOLCHAIN=%ROOT%\Tools\CMake\toolchain\windows\WindowsPC-MSVC.cmake"
 
 REM Windows Build Setup: Check the toolchain and prepare missing SDKs before using CMake or MSBuild.
-set "VS2022_PATH="
-for /f "tokens=1,* delims=|" %%I in ('powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0Tools\CMake\PrepareWindowsBuild.ps1" -EngineRoot "%~dp0."') do (set "VS2022_PATH=%%I" & set "MSVC_VER=%%J")
-if not defined VS2022_PATH exit /b 2
-set "MSBUILD=%VS2022_PATH%\MSBuild\Current\Bin\MSBuild.exe"
+set "VS2026_PATH="
+for /f "tokens=1,* delims=|" %%I in ('powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0Tools\CMake\PrepareWindowsBuild.ps1" -EngineRoot "%~dp0."') do (set "VS2026_PATH=%%I" & set "MSVC_VER=%%J")
+if not defined VS2026_PATH exit /b 2
+set "MSBUILD=%VS2026_PATH%\MSBuild\Current\Bin\MSBuild.exe"
 
-:: ---------- Find .sln ---------------------------------------------------------
+:: ---------- Find solution .slnx / .sln -----------------------------------------
 set "SLN="
 set "_SLN_COUNT=0"
-if exist "%SOLUTION_ROOT%\win64\CRYENGINE_Win64.sln" set "SLN=%SOLUTION_ROOT%\win64\CRYENGINE_Win64.sln"
+if exist "%SOLUTION_ROOT%\win64\CRYENGINE_Win64.slnx" set "SLN=%SOLUTION_ROOT%\win64\CRYENGINE_Win64.slnx"
+if not defined SLN if exist "%SOLUTION_ROOT%\CRYENGINE_Win64.slnx" set "SLN=%SOLUTION_ROOT%\CRYENGINE_Win64.slnx"
+if not defined SLN if exist "%SOLUTION_ROOT%\win64\CRYENGINE_Win64.sln" set "SLN=%SOLUTION_ROOT%\win64\CRYENGINE_Win64.sln"
 if not defined SLN if exist "%SOLUTION_ROOT%\CRYENGINE_Win64.sln" set "SLN=%SOLUTION_ROOT%\CRYENGINE_Win64.sln"
+if not defined SLN for /f "delims=" %%F in ('dir /s /b "%SOLUTION_ROOT%\CRYENGINE_*.slnx" 2^>nul') do (
+    set /a "_SLN_COUNT+=1"
+    if not defined SLN set "SLN=%%F"
+)
 if not defined SLN for /f "delims=" %%F in ('dir /s /b "%SOLUTION_ROOT%\CRYENGINE_*.sln" 2^>nul') do (
     set /a "_SLN_COUNT+=1"
     if not defined SLN set "SLN=%%F"
 )
 if not defined SLN (
-    echo [ERROR] No .sln found in: %SOLUTION_ROOT%
-    echo         Run CMake_CreateSolution_vs2022.bat first to generate the solution.
+    echo [ERROR] No .slnx or .sln file found in: %SOLUTION_ROOT%
+    echo         Run CMake_CreateSolution_vs2026.bat first to generate the solution.
     if "%~1"=="" pause
     exit /b 2
 )
@@ -615,8 +621,30 @@ if errorlevel 1 (
 for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmm"') do set "_REGEN_STAMP=%%T"
 set "REGEN_LOG=%LOG_DIR%\%_REGEN_STAMP%_cmake_regen.log"
 
-if not defined WIN_SDK_VER set "WIN_SDK_VER=10.0.20348.0"
-powershell -NoProfile -NonInteractive -Command "& { & '%BUNDLED_CMAKE%' -G 'Visual Studio 17 2022' -A x64 -D CMAKE_GENERATOR_INSTANCE='%VS2022_PATH%' -D CMAKE_TOOLCHAIN_FILE='%TOOLCHAIN%' -D CMAKE_SYSTEM_VERSION='%WIN_SDK_VER%' -D OPTION_SHADERCACHEGEN=ON -S '%ROOT%' -B '%SOLUTION_DIR%' 2>&1 | Tee-Object -FilePath '%REGEN_LOG%'; exit $LASTEXITCODE }"
+REM Remove a solution cache from an older generator or SDK before regenerating.
+set "_REGEN_STALE=0"
+if exist "%SOLUTION_DIR%\CMakeCache.txt" (
+    findstr /i "Visual Studio 18 2026" "%SOLUTION_DIR%\CMakeCache.txt" >nul 2>&1
+    if errorlevel 1 set "_REGEN_STALE=1"
+)
+set "_CMAKE_SYSTEM_FILE="
+for /r "%SOLUTION_DIR%\CMakeFiles" %%F in (CMakeSystem.cmake) do (
+    if not defined _CMAKE_SYSTEM_FILE if exist "%%F" set "_CMAKE_SYSTEM_FILE=%%F"
+)
+if defined _CMAKE_SYSTEM_FILE (
+    findstr /i "10.0.26100.0" "!_CMAKE_SYSTEM_FILE!" >nul 2>&1
+    if errorlevel 1 set "_REGEN_STALE=1"
+)
+if "!_REGEN_STALE!"=="1" (
+    echo   Removing stale CMake cache from a previous generator or SDK...
+    del /q "%SOLUTION_DIR%\CMakeCache.txt" >nul 2>&1
+    if exist "%SOLUTION_DIR%\CMakeFiles" rd /s /q "%SOLUTION_DIR%\CMakeFiles"
+    if exist "%SOLUTION_DIR%\*.slnx" del /q "%SOLUTION_DIR%\*.slnx"
+    if exist "%SOLUTION_DIR%\*.sln" del /q "%SOLUTION_DIR%\*.sln"
+)
+
+if not defined WIN_SDK_VER set "WIN_SDK_VER=10.0.26100.0"
+powershell -NoProfile -NonInteractive -Command "& { & '%BUNDLED_CMAKE%' -G 'Visual Studio 18 2026' -A x64 -D CMAKE_GENERATOR_INSTANCE='%VS2026_PATH%' -D CMAKE_TOOLCHAIN_FILE='%TOOLCHAIN%' -D CMAKE_SYSTEM_VERSION='%WIN_SDK_VER%' -D OPTION_SHADERCACHEGEN=ON -S '%ROOT%' -B '%SOLUTION_DIR%' 2>&1 | Tee-Object -FilePath '%REGEN_LOG%'; exit $LASTEXITCODE }"
 
 set "_REGEN_RESULT=!ERRORLEVEL!"
 if !_REGEN_RESULT!==0 (

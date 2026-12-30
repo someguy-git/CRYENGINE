@@ -64,7 +64,7 @@ echo     (Join-Path $base 'Engine'),                                            
 echo     (Join-Path $base 'Tools'),                                                                   >> "%SCRIPT%"
 echo     (Join-Path $base 'CMakeLists.txt'),                                                          >> "%SCRIPT%"
 echo     (Join-Path $base 'CMakeSettings.json'),                                                      >> "%SCRIPT%"
-echo     (Join-Path $base 'CMake_CreateSolution_vs2022.bat'),                                         >> "%SCRIPT%"
+echo     (Join-Path $base 'CMake_CreateSolution_vs2026.bat'),                                         >> "%SCRIPT%"
 echo     (Join-Path $base 'CMake_Configure.bat'),                                                     >> "%SCRIPT%"
 echo     (Join-Path $base 'CMake_Build.bat'),                                                         >> "%SCRIPT%"
 echo     (Join-Path $base '_zip_AllEngineProject.bat')                                                >> "%SCRIPT%"
@@ -172,7 +172,7 @@ if errorlevel 1 goto CUSTOM_ENGINE_FAILED
 for %%F in (
     CMakeLists.txt
     CMakeSettings.json
-    CMake_CreateSolution_vs2022.bat
+    CMake_CreateSolution_vs2026.bat
     CMake_Configure.bat
     CMake_Build.bat
     _zip_AllEngineProject.bat

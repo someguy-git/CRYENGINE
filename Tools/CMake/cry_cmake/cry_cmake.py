@@ -68,6 +68,17 @@ CONFIGS = [
         'compiler': {
             'key_path': r'\VisualStudio.DTE.17.0'
         }
+    },
+    # Visual Studio 2026
+    {
+        'title': 'Visual Studio 2026 Win64',
+        'cmake_toolchain': r'toolchain\windows\WindowsPC-MSVC.cmake',
+        'cmake_generator': 'Visual Studio 18 2026',
+        'cmake_options': ['-A x64'],
+        'cmake_builddir': 'solutions_cmake/win64',
+        'compiler': {
+            'key_path': r'\VisualStudio.DTE.18.0'
+        }
     }
 ]
 

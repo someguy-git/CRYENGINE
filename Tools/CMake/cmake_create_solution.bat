@@ -45,6 +45,8 @@ call :CheckCompiler %1 "HKEY_CLASSES_ROOT\WDExpress.DTE.14.0" "Visual Studio 14 
 call :CheckCompiler %1 "HKEY_CLASSES_ROOT\VisualStudio.DTE.14.0" "Visual Studio 14 2015%generator_suffix%" "Visual Studio 2015"
 call :CheckCompiler %1 "HKEY_CLASSES_ROOT\VisualStudio.DTE.15.0" "Visual Studio 15 2017%generator_suffix%" "Visual Studio 2017"
 call :CheckCompiler %1 "HKEY_CLASSES_ROOT\VisualStudio.DTE.16.0" "Visual Studio 16 2019" "Visual Studio 2019"
+call :CheckCompiler %1 "HKEY_CLASSES_ROOT\VisualStudio.DTE.17.0" "Visual Studio 17 2022" "Visual Studio 2022"
+call :CheckCompiler %1 "HKEY_CLASSES_ROOT\VisualStudio.DTE.18.0" "Visual Studio 18 2026" "Visual Studio 2026"
 goto :eof
 
 
@@ -54,7 +56,7 @@ REM If reg_key is found in the registry, calls func(generator_name, display_name
 reg query %2 >> nul 2>&1
 if ERRORLEVEL 1 goto :eof
 set /a i+=1
-call %1 %3 %4
+call %1 "%~3" "%~4"
 goto :eof
 
 REM PrintCompiler(generator_name, display_name)
@@ -67,7 +69,7 @@ goto :eof
 REM GenerateCMake(generator_name, display_name)
 REM Runs CMake with a generator matching the specified index.
 :GenerateCMake
-if %i% EQU %compiler_choice% call :RunCMake %1 %2
+if %i% EQU %compiler_choice% call :RunCMake "%~1" "%~2"
 goto :eof
 
 REM RunCMake(generator_name, display_name)
@@ -79,8 +81,8 @@ cd %solution_path%
 if "%compiler_choice%" EQU "" (
 ..\..\Tools\CMake\Win32\bin\cmake -D CMAKE_TOOLCHAIN_FILE=Tools\CMake\%toolchain% %extra_args% %rerun_extra_args%..\..
 ) ELSE (
-echo Generating CMake solution for %2
-..\..\Tools\CMake\Win32\bin\cmake -G %1 -D CMAKE_TOOLCHAIN_FILE=Tools\CMake\%toolchain% %extra_args% %initial_extra_args% ..\..
+echo Generating CMake solution for %~2
+..\..\Tools\CMake\Win32\bin\cmake -G "%~1" -D CMAKE_TOOLCHAIN_FILE=Tools\CMake\%toolchain% %extra_args% %initial_extra_args% ..\..
 )
 if ERRORLEVEL 1 (
 PAUSE

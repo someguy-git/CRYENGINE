@@ -4,6 +4,18 @@ project(crashrpt)
 
 set(crashrpt_dir "${SDK_DIR}/CrashRpt/1403")
 
+# VS 2026 ATL declares CAtlModule::Unlock() noexcept. Apply the same exception
+# specification to CrashRpt's old WTL header so the crash reporter compiles.
+set(WTL_HEADER "${crashrpt_dir}/thirdparty/wtl/atlapp.h")
+if(EXISTS "${WTL_HEADER}")
+	file(READ "${WTL_HEADER}" WTL_CONTENT)
+	if(NOT WTL_CONTENT MATCHES "LONG Unlock\\(\\) noexcept")
+		string(REPLACE "LONG Unlock()\r\n" "LONG Unlock() noexcept\r\n" WTL_CONTENT "${WTL_CONTENT}")
+		string(REPLACE "LONG Unlock()\n" "LONG Unlock() noexcept\n" WTL_CONTENT "${WTL_CONTENT}")
+		file(WRITE "${WTL_HEADER}" "${WTL_CONTENT}")
+	endif()
+endif()
+
 # Create the list of source files
 start_sources()
 

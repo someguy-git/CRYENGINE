@@ -65,6 +65,18 @@ def get_available_configs():
                 'key_path': r'\VisualStudio.DTE.17.0'
             }
         },
+
+        # Visual Studio 18 2026
+        {
+            'title': 'Visual Studio 2026 Win64',
+            'cmake_toolchain': 'toolchain/windows/WindowsPC-MSVC.cmake',
+            'cmake_generator': 'Visual Studio 18 2026',
+            'cmake_builddir': 'solutions/win64',
+            'compiler': {
+                'reg_key': winreg.HKEY_CLASSES_ROOT,
+                'key_path': r'\VisualStudio.DTE.18.0'
+            }
+        },
     ]
 
 def get_project_solution_dir(project_path):
